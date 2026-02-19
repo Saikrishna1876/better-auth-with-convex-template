@@ -14,7 +14,9 @@
       "!dist",
       "!build",
       "!convex/_generated",
-      "!convex/betterAuth/schema.ts"
+      "!convex/**/_generated",
+      "!convex/betterAuth/schema.ts",
+      "!src/components/ui/**/*"
     ]
   },
   "formatter": {
