@@ -1,36 +1,177 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Better Auth with Convex Template
+
+A production-ready template for one-off projects featuring [Next.js](https://nextjs.org), [Better Auth](https://better-auth.com), and [Convex](https://convex.dev).
+
+## Features
+
+- **Next.js 16** - React 19 with App Router
+- **Better Auth** - Complete authentication with email/password and social providers
+- **Convex** - Serverless backend and database
+- **shadcn/ui** - Modern UI components (Radix UI + Tailwind CSS v4)
+- **Tailwind CSS v4** - Latest styling with CSS variables
+- **Biome** - Fast linting and formatting
+- **TypeScript** - Type-safe development
 
 ## Getting Started
 
-First, run the development server:
+### 1. Clone and Install
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone <repo-url>
+cd better-auth-with-convex
+pnpm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2. Environment Setup
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Create a `.env.local` file:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```env
+# Convex (get these from convex.dev dashboard)
+CONVEX_DEPLOYMENT=your-deployment
+NEXT_PUBLIC_CONVEX_URL=https://your-deployment.convex.cloud
+NEXT_PUBLIC_CONVEX_SITE_URL=https://your-deployment.convex.site
 
-## Learn More
+# Better Auth (generate with: openssl rand -base64 32)
+BETTER_AUTH_SECRET=your-secret-key
 
-To learn more about Next.js, take a look at the following resources:
+# Your site URL
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### 3. Initialize Convex
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npx convex dev
+```
 
-## Deploy on Vercel
+### 4. Start Development
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+pnpm dev
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Open [http://localhost:3000](http://localhost:3000)
+
+## Project Structure
+
+```
+├── convex/                 # Convex backend
+│   ├── betterAuth/        # Better Auth configuration
+│   │   ├── auth.ts        # Auth instance & options
+│   │   ├── schema.ts      # Database schema
+│   │   └── adapter.ts     # Convex adapter
+│   └── http.ts            # HTTP routes
+├── src/
+│   ├── app/               # Next.js app router
+│   │   ├── (auth)/        # Auth routes (login/signup)
+│   │   └── page.tsx       # Home page
+│   ├── components/ui/     # shadcn/ui components
+│   ├── features/auth/     # Auth components
+│   │   ├── components/
+│   │   │   ├── login-form.tsx
+│   │   │   ├── signup-form.tsx
+│   │   │   ├── user-button.tsx
+│   │   │   └── social-links.tsx
+│   ├── lib/
+│   │   ├── auth-client.ts # Client auth setup
+│   │   └── auth-server.ts # Server auth setup
+│   └── providers/         # React providers
+├── package.json
+└── next.config.ts
+```
+
+## Scripts
+
+| Command | Description |
+|---------|-------------|
+| `pnpm dev` | Start development server |
+| `pnpm build` | Build for production |
+| `pnpm lint` | Run Biome linter |
+| `pnpm write` | Fix linting issues |
+| `pnpm format` | Format code with Biome |
+| `pnpm db:schema:generate` | Generate auth schema |
+
+## Authentication
+
+This template includes:
+- Email/password authentication
+- Social providers (GitHub, Google ready to configure)
+- Session management
+- Protected routes
+- User profile dropdown
+
+### Adding Social Providers
+
+Edit `convex/betterAuth/auth.ts`:
+
+```typescript
+plugins: [
+  convex({ authConfig }),
+  // Add social providers
+  {
+    id: "github",
+    clientId: process.env.GITHUB_CLIENT_ID,
+    clientSecret: process.env.GITHUB_CLIENT_SECRET,
+  }
+]
+```
+
+## Configuration
+
+### Better Auth Options
+
+Customize auth behavior in `convex/betterAuth/auth.ts`:
+
+```typescript
+export const createAuthOptions = (ctx: GenericCtx<DataModel>) => {
+  return {
+    appName: "Your App Name",
+    baseURL: process.env.SITE_URL,
+    secret: process.env.BETTER_AUTH_SECRET,
+    emailAndPassword: {
+      enabled: true,
+      // Enable email verification
+      requireEmailVerification: true,
+    },
+    // Add more options...
+  };
+};
+```
+
+### Database Schema
+
+Modify `convex/betterAuth/schema.ts` to add custom fields:
+
+```typescript
+user: {
+  // ...better-auth fields
+  role: f.string(), // Custom field
+}
+```
+
+## Deployment
+
+### Vercel
+
+1. Push to GitHub
+2. Import to Vercel
+3. Add environment variables from `.env.local`
+4. Deploy
+
+### Convex
+
+```bash
+npx convex deploy
+```
+
+## Resources
+
+- [Better Auth Docs](https://better-auth.com/docs)
+- [Convex Docs](https://docs.convex.dev)
+- [Next.js Docs](https://nextjs.org/docs)
+- [shadcn/ui](https://ui.shadcn.com)
+
+## License
+
+MIT
